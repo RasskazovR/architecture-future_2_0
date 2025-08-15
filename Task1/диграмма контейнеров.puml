@@ -1,0 +1,74 @@
+@startuml
+title Передача ставок в кол-центр - Диаграмма контейнеров
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/refs/heads/master/C4_Container.puml
+
+Person(fintechEmp, "Работник Фин. теха", "")
+Person(analyst, "Бизнес-аналитик", "")
+Person(medEmployee, "Медицинский работник", "")
+
+System_Boundary(ai, "AI") {
+    ContainerDb(aiDb, "БД AI-сервисов", "", "")
+    Container(aiServ, "AI-сервисы", "Python")
+}
+
+System_Boundary(medIs, "Медицинская ИС") {
+    ContainerDb(medIsDb, "БД Медицинской ИС", "", "")
+    Container(medIsServ, "Медицинские сервисы", "", "")
+    Container(medIsUi, "Фронтенд Мед. ИС", "", "")
+}
+
+System_Boundary(analytics, "Данные и аналитика") {
+    ContainerDb(dwh, "DWH", "MSSQL", "")
+    ContainerDb(datalake, "DataLake", "", "")
+    Container(bi, "BI-сервисы", "PowerBi")
+    Container(airflow, "Airflow", "Apache Airflow")
+    Container(showcaseServ, "Сервис витрин", "Spark")
+    Container(selfPortal, "Портал самообслуживания", "")
+}
+
+System_Boundary(fintech, "Фин. тех") {
+    ContainerDb(fintechDb, "БД Фин. тех сервисов", "", "")
+    Container(fintechServ, "Фин. тех сервисы", "", "")
+}
+
+System_Boundary(internal, "Внутренние сервисы") {
+    ContainerDb(internalDb, "БД внутренних сервисов", "", "")
+    Container(internalServ, "Внутренние сервисы", "Java", "")
+}
+
+ContainerQueue(broker, "Интеграционная шина", "Apache Camel", "")
+
+Rel(medIsUi, medIsServ, "")
+Rel(medIsServ, medIsDb, "")
+Rel(medIsServ, broker, "")
+
+Rel(fintechServ, fintechDb, "")
+Rel(fintechServ, broker, "")
+Rel(fintechServ, internalServ, "")
+
+Rel(aiServ, aiDb, "")
+Rel(aiServ, broker, "")
+Rel(aiServ, datalake, "")
+
+Rel(airflow, aiDb, "")
+Rel(airflow, fintechDb, "")
+Rel(airflow, medIsDb, "")
+Rel(airflow, dwh, "")
+Rel(airflow, datalake, "")
+
+Rel(bi, dwh, "")
+Rel(selfPortal, showcaseServ, "")
+Rel(selfPortal, datalake, "")
+Rel(selfPortal, dwh, "")
+
+Rel(internalServ, internalDb, "")
+Rel(internalServ, broker, "")
+
+Rel(medEmployee, selfPortal, "")
+Rel(fintechEmp, selfPortal, "")
+Rel(analyst, selfPortal, "")
+
+@enduml
